@@ -1,0 +1,20 @@
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Raw and processed data files (too large for Git; keep locally)
+data/raw/*.csv
+data/raw/*.parquet
+data/processed/*.csv
+data/processed/*.parquet
+
+# Testing and Jupyter checkpoints
+.pytest_cache/
+.ipynb_checkpoints/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db

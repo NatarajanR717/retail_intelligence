@@ -72,6 +72,7 @@
 - [ ] Merge/align sales and inventory datasets and save cleaned outputs to `data/processed/`.
 
 ### Files Created or Modified
+- `.gitignore` (created — excludes `data/raw/*.csv`, `data/processed/*`, `.venv/`, `__pycache__/`)
 - `src/__init__.py` (created)
 - `src/data_loader.py` (created)
 
