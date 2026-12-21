@@ -1,7 +1,7 @@
 # Project Progress — Retail Sales & Inventory Intelligence System
 
 ## Current Status
-- **Active Phase:** Phase 2 — Data Engineering (Step 2.1: `src/data_loader.py`)
+- **Active Phase:** Phase 3 — Exploratory Data Analysis (Ready to start)
 - **Dataset:** Mendeley Data — *Retail Transactions and Stocks Data* (DOI: `10.17632/27x8mjm8k4.1`)
 
 ---
@@ -57,7 +57,7 @@
 
 ---
 
-## Phase 2: Data Engineering — IN PROGRESS
+## Phase 2: Data Engineering — COMPLETED
 
 ### Requirements
 - Modular CSV loading with path configuration and schema validation (`src/data_loader.py`).
@@ -65,22 +65,67 @@
 - Dataset merging (sales + active/time-matched inventory) and saving cleaned datasets to `data/processed/`.
 
 ### Completed Tasks
+- [x] Created `.gitignore` to exclude raw/processed datasets, `.venv/`, and `__pycache__/`, and removed raw CSVs & `__pycache__` from commit `97b513a` (`origin/master`).
 - [x] Built `src/__init__.py` and `src/data_loader.py` with `DataPaths` configuration, safe CSV loading, and required-column schema validation.
+- [x] Built `src/data_cleaner.py` with type casting, `Reason of Return` empty-column drop, SCD Type 2 `9999-12-31` handling, composite-key deduplication, anomaly flagging, and post-clean null validation.
+- [x] Implemented `extract_current_inventory()`, `build_store_product_summary()` (1:1 outer merge across 58,461 Store x Product pairs), `save_processed_datasets()`, and `run_phase2_pipeline()`.
+- [x] Generated and verified `sales_cleaned.csv`, `inventory_cleaned.csv`, `current_inventory.csv`, and `store_product_summary.csv` inside `data/processed/`.
 
 ### Pending Tasks
-- [ ] Build `src/data_cleaner.py` (type casting, `9999-12-31` handling, anomaly flags, validation).
-- [ ] Merge/align sales and inventory datasets and save cleaned outputs to `data/processed/`.
+- None (Phase 2 verified and signed off).
 
 ### Files Created or Modified
-- `.gitignore` (created — excludes `data/raw/*.csv`, `data/processed/*`, `.venv/`, `__pycache__/`)
+- `.gitignore` (created — excludes `data/raw/*.csv`, `data/processed/*.csv`, `*.parquet`, `.venv/`, `__pycache__/`)
 - `src/__init__.py` (created)
 - `src/data_loader.py` (created)
+- `src/data_cleaner.py` (created & extended with Step 2.3 merge/save pipeline)
+- `data/processed/sales_cleaned.csv` (generated, gitignored)
+- `data/processed/inventory_cleaned.csv` (generated, gitignored)
+- `data/processed/current_inventory.csv` (generated, gitignored)
+- `data/processed/store_product_summary.csv` (generated, gitignored)
 
 ### Issues Identified
-- None yet in Phase 2 code.
+- Git commit `62f933b` (earlier parent commit already pushed to `origin/master`) still exists in git history; current `HEAD` (`97b513a`) and future commits no longer track raw CSVs or `__pycache__`.
+- Inventory negative cost anomaly discovered via cleaning flags: `8,026` rows have negative `Cost of Stocks` or `Stock Unit Cost Price` (`6,625` occur when `Qty on hand == 0`, `1,376` when `Qty on hand < 0`, and `21` when `Qty on hand > 0`).
+- Store x Product overlap analysis: `14,687` pairs have both sales & active stock, `35,760` have sales history without an active `9999-12-31` stock record, and `8,014` have active stock with zero sales (dead-stock candidates).
 
 ### Concepts I Learned
-- Designing reusable data ingestion with schema validation, `@dataclass(frozen=True)`, and explicit exceptions (`FileNotFoundError`, `ValueError`).
+- Why `.gitignore` alone does not untrack already-committed files (`git rm --cached` is required without deleting local files).
+- Handling SCD Type 2 `9999-12-31` sentinel dates cleanly (`is_current_stock`, `End Date` -> `NaT`, `effective_end_date` -> snapshot cutoff).
+- Flagging anomalies (`has_negative_stock`, `has_negative_cost`, `is_zero_qty_sale`) instead of silently dropping real business/ERP records.
+- Why `outer` join + `validate="one_to_one"` + `combine_first` prevents silent loss of dead-stock items and avoids Cartesian row explosion.
 
 ### Tests Performed
 - Verified `load_sales_data()` `(125,751, 17)`, `load_inventory_data()` `(284,755, 18)`, missing-file `FileNotFoundError`, and missing-column `ValueError` via `.venv\Scripts\python.exe`.
+- Executed `clean_sales_data()` and `clean_inventory_data()` on full raw datasets: `0` duplicates removed, `duration_days` bounded `[1, 328]`, `7,491` returns preserved, `0` invalid return signs, `22,701` active stock rows flagged.
+- Executed `python -m src.data_cleaner`: generated all 4 processed CSVs (`sales_cleaned.csv`, `inventory_cleaned.csv`, `current_inventory.csv`, `store_product_summary.csv`) and confirmed `.gitignore` keeps them out of `git status`.
+- Verified data conservation post-merge: `Sales revenue diff = 0.0`, `Sales qty diff = 0.0`, `Current stock diff = 0`.
+
+---
+
+## Phase 3: Exploratory Data Analysis (EDA) — READY TO START
+
+### Requirements
+- Statistical analysis with NumPy and Pandas.
+- Pandas `groupby` and aggregation across time, product hierarchy, and stores.
+- Monthly/daily sales trends, top/bottom products, store performance, and inventory/dead-stock patterns.
+- Check whether customer-level columns exist (note: dataset has no customer ID column; document this clearly).
+
+### Completed Tasks
+- Pending.
+
+### Pending Tasks
+- [ ] Build Phase 3 EDA script (`notebooks/02_exploratory_analysis.py`) and explore trends, distributions, store/category rankings, and inventory patterns.
+- [ ] Document key Phase 3 insights in `PROJECT_PROGRESS.md`.
+
+### Files Created or Modified
+- Pending.
+
+### Issues Identified
+- Pending.
+
+### Concepts I Learned
+- Pending.
+
+### Tests Performed
+- Pending.
