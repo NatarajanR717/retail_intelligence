@@ -18,3 +18,5 @@ data/processed/*.parquet
 # OS / editor artifacts
 .DS_Store
 Thumbs.db
+config.bat
+node_modules
